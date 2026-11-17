@@ -18,5 +18,8 @@ public class DefaultTeleop implements OpMode {
     // Drive the robot forward and backward with the D and A keys.
     keys.key(KeyEvent.VK_D).whileTrue(robot.drive.forward());
     keys.key(KeyEvent.VK_A).whileTrue(robot.drive.backward());
+    // Drive the robot left and right with the B and C keys.
+    keys.key(KeyEvent.VK_B).whileTrue(robot.drive.left());
+    keys.key(KeyEvent.VK_C).whileTrue(robot.drive.right());
   }
 }
