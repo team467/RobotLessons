@@ -4,9 +4,7 @@ import static org.wpilib.units.Units.Meters;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
-import org.wpilib.command3.StateMachine;
 import org.wpilib.epilogue.Logged;
-import org.wpilib.framework.RobotBase;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.units.measure.Distance;
 
@@ -18,9 +16,7 @@ import first.robot.Schematic;
 import first.robot.mechanical.Mechanical;
 import static first.robot.subsystems.drive.DriveConstants.KD;
 import static first.robot.subsystems.drive.DriveConstants.KP;
-import static first.robot.subsystems.drive.DriveConstants.MAX_VOLTS;
 import static first.robot.subsystems.drive.DriveConstants.START_POSITION;
-import static first.robot.subsystems.drive.DriveConstants.TOLERANCE;
 
 /** The extender slides the claw in and out on a pulley (the x-axis). */
 @Logged
@@ -40,48 +36,13 @@ public class Extender implements Mechanism {
     setDefaultCommand(hold());
   }
 
-  /**
-   * The default command: holds the robot stationary at its current position using closed-loop PID.
-   *
-   * <p>Runs at {@link Command#LOWEST_PRIORITY} so that any manual driving or autonomous trajectory
-   * takes precedence when active.
-   *
-   * @return continuous default holding command
-   */
   public Command hold() {
-    StateMachine sm = new StateMachine("Drive Hold [FSM]");
-    var holding = sm.addState(
-        runRepeatedly(() -> {
-          if (RobotBase.isDisabled()) {
-            setpoint = getPosition();
-          }
-          driveTowardSetpoint();
-        }).named("Drive Hold"));
-    holding.onEnter(() -> {
-      if (RobotBase.isDisabled() || !atSetpoint()) {
-        Distance pos = getPosition();
-        setpoint = pos.isNear(START_POSITION, TOLERANCE) ? START_POSITION : pos;
-        pid.reset();
+   return run(coroutine -> {
+      while (true) {
+          motor.setVoltage(0);
+          coroutine.yield();
       }
-    });
-    sm.setInitialState(holding);
-    return run(coroutine -> coroutine.await(sm))
-        .withPriority(Command.LOWEST_PRIORITY)
-        .named("Drive Hold");
-  }
-
-    public boolean atSetpoint() {
-    return getPosition().isNear(setpoint, TOLERANCE);
-  }
-
-    private void driveTowardSetpoint() {
-    driveTowardSetpoint(MAX_VOLTS);
-  }
-
-  private void driveTowardSetpoint(double maxVolts) {
-    double pos = getPosition().in(Meters);
-    double volts = pid.calculate(pos, setpoint.in(Meters));
-    motor.setVoltage(Math.clamp(volts, -maxVolts, maxVolts));
+    }).named("Extender Hold");
   }
 
   public Command out() {
@@ -100,23 +61,5 @@ public class Extender implements Mechanism {
         coroutine.yield();
       }
     }).named("Extender In");
-  }
-
-    public Distance getPosition() {
-    Double pos = encoder.getPosition().get();
-    if (pos == null) {
-      return START_POSITION;
-    }
-    return Meters.of(pos);
-  }
-    public Command hold() {
-    return StateMachine.builder("Extender Hold")
-        .requiring(this)
-        .withPriority(Command.LOWEST_PRIORITY)
-        .executing(
-            () -> {
-              motor.stopMotor(); // Or motor.setVoltage(0.0);
-            })
-        .build();
   }
 }
