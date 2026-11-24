@@ -30,7 +30,7 @@ public class Elevator implements Mechanism {
   }
   public Command up() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() < 1.10) {
         motor.setVoltage(12);
         coroutine.yield();
       }
@@ -39,7 +39,7 @@ public class Elevator implements Mechanism {
 
   public Command down() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() > 0.30) {
         motor.setVoltage(-12);
         coroutine.yield();
       }

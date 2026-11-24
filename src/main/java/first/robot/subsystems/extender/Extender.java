@@ -4,6 +4,7 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.epilogue.Logged;
 
+import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 
@@ -14,8 +15,11 @@ import first.robot.mechanical.Mechanical;
 @Logged
 public class Extender implements Mechanism {
  private final SparkMax motor;
+ private final RelativeEncoder encoder;
+
   public Extender() {
     this.motor = Mechanical.createSparkMax(Schematic.EXTENDER_CAN_ID, MotorType.kBrushless);
+    this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
 
@@ -29,7 +33,7 @@ public class Extender implements Mechanism {
   }
   public Command out() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() < 1) {
         motor.setVoltage(12);
         coroutine.yield();
       }
@@ -38,7 +42,7 @@ public class Extender implements Mechanism {
 
   public Command in() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() >0.1) {
         motor.setVoltage(-12);
         coroutine.yield();
       }
