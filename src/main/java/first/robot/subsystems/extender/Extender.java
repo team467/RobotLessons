@@ -23,7 +23,7 @@ import static first.robot.subsystems.drive.DriveConstants.START_POSITION;
 public class Extender implements Mechanism {
   private final SparkMax motor;
   private final RelativeEncoder encoder;
-    private final PIDController pid = new PIDController(KP, 0.0, KD);
+   private final PIDController pid = new PIDController(KP, 0.0, KD);
 
 
     private Distance setpoint = START_POSITION;
@@ -47,7 +47,7 @@ public class Extender implements Mechanism {
 
   public Command out() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() < (1.0)) { // Limit the extender to 1 meter out
         motor.setVoltage(4.0); // Positive voltage (up to +12V) moves the extender out
         coroutine.yield();
       }
@@ -56,10 +56,13 @@ public class Extender implements Mechanism {
 
   public Command in() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() > (0.1)) { // Limit the extender to 0 meters in
         motor.setVoltage(-4.0); // Negative voltage (down to -12V) moves the extender in
         coroutine.yield();
       }
     }).named("Extender In");
   }
 }
+
+
+

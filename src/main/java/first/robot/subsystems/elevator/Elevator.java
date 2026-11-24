@@ -47,7 +47,7 @@ public class Elevator implements Mechanism {
 
   public Command up() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() < (1.1)) { // Limit the elevator to 1.2 meters up
         motor.setVoltage(4.0); // Positive voltage (up to +12V) moves the elevator up
         coroutine.yield();
       }
@@ -56,7 +56,7 @@ public class Elevator implements Mechanism {
 
   public Command down() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() > (0.35)) { // Limit the elevator to 0 meters down
         motor.setVoltage(-4.0); // Negative voltage (down to -12V) moves the elevator down
         coroutine.yield();
       }
