@@ -28,6 +28,10 @@ public class Extender implements Mechanism {
     setDefaultCommand(hold());
   }
 
+/**
+ * holds extender in place
+ * @return
+*/
   public Command hold () {
     return run(coroutine -> {
       while (true) {
@@ -36,6 +40,11 @@ public class Extender implements Mechanism {
       }
     }).named("Extender Hold");
   }
+
+  /**
+   * moves extender out until maximum entension
+   * @return
+   */
   public Command out() {
     return run(coroutine -> {
       while (encoder.getPosition().get() < maximumExtend) {
@@ -44,7 +53,11 @@ public class Extender implements Mechanism {
       }
     }).named("Extender Out");
   }
-
+  
+/**
+ * moves extender in until minimum extension
+ * @return
+ */
   public Command in() {
     return run(coroutine -> {
       while (encoder.getPosition().get() > minimumExtend) {

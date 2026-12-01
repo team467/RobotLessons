@@ -26,6 +26,10 @@ public class Elevator implements Mechanism {
     setDefaultCommand(level());
   }
 
+/**
+ * holds elevator level
+ * @return
+ */
   public Command level () {
     return run(coroutine -> {
       while (true) {
@@ -33,6 +37,11 @@ public class Elevator implements Mechanism {
         coroutine.yield();
       }
     }).named("Elevator Level");
+
+/**
+ * moves elevator up until maximum elevation
+ * @return
+ */
   }
   public Command up() {
     return run(coroutine -> {
@@ -43,6 +52,11 @@ public class Elevator implements Mechanism {
     }).named("Elevator Up");
   }
 
+
+  /**
+   * moves elevator down until minimum elevation
+   * @return
+   */
   public Command down() {
     return run(coroutine -> {
       while (encoder.getPosition().get() > minimumElevation) {
