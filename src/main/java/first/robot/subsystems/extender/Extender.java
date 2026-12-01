@@ -14,6 +14,7 @@ import com.revrobotics.spark.SparkMax;
 import first.robot.Schematic;
 import first.robot.mechanical.Mechanical;
 
+import static first.robot.subsystems.extender.ExtenderConstants.*;
 import static org.wpilib.units.Units.Meters;
 
 import java.awt.event.KeyEvent;
@@ -24,7 +25,7 @@ public class Extender implements Mechanism {
 
   private final SparkMax motor;
   private final RelativeEncoder encoder;
-  private final PIDController pid = new PIDController(15, 0, 1);
+  private final PIDController pid = new PIDController(KP, KI, KD);
 
   public Extender() 
   {
@@ -33,6 +34,12 @@ public class Extender implements Mechanism {
     setDefaultCommand(hold()); 
   }
 
+  /**
+   * Moves the extender to a target position using PID control.
+   *
+   * @param targetPosition the desired position in meters
+   * @return a command that moves the extender to the setpoint
+   */
   public Command moveToSetpoint(double targetPosition) {
     return run(coroutine -> {
       pid.reset();
@@ -48,6 +55,7 @@ public class Extender implements Mechanism {
       // }
 
       double currentPosition;
+      // Run PID loop until currentPosition equals targetPosition
       while ((currentPosition = encoder.getPosition().get()) != targetPosition) 
       {
         // double currentPosition = encoder.getPosition().get();
@@ -59,30 +67,47 @@ public class Extender implements Mechanism {
     }).named("Extender Move To Setpoint");
   }
 
+  /**
+   * Manually move the extender out until it reaches the maximum position.
+   *
+   * @return a command that moves the extender outward
+   */
   public Command out() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() < 1.10) {
-        motor.setVoltage(4.0); // Add code here to move the extender out.
+      // Stop before reaching the outer physical limit
+      while (encoder.getPosition().get() < MAX_POSITION) {
+        motor.setVoltage(MANUAL_VOLTAGE);
         coroutine.yield();
       }
-      motor.setVoltage(0);
+      motor.setVoltage(HOLD_VOLTAGE);
     }).named("Extender Out");
   }
 
+  /**
+   * Manually move the extender in until it reaches the minimum position.
+   *
+   * @return a command that moves the extender inward
+   */
   public Command in() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() > 0.01) {
-        motor.setVoltage(-4.0); // Add code here to move the extender in.
+      // Stop before reaching the inner physical limit
+      while (encoder.getPosition().get() > MIN_POSITION) {
+        motor.setVoltage(-MANUAL_VOLTAGE);
         coroutine.yield();
       }
-      motor.setVoltage(0);
+      motor.setVoltage(HOLD_VOLTAGE);
     }).named("Extender In");
   }
 
+  /**
+   * Hold the extender in place by applying zero voltage.
+   *
+   * @return a command that stops the extender from moving
+   */
   public Command hold() {
     return run(coroutine -> {
       while (true) {
-        motor.setVoltage(0.0); // Add code here to stop the extender from moving.
+        motor.setVoltage(HOLD_VOLTAGE);
         coroutine.yield();
       }
     }).named("Extender Hold");

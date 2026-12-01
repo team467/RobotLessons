@@ -50,7 +50,7 @@ public class Robot extends OpModeRobot {
 
   public final Elevator elevator = new Elevator();
 
-
+  // public final Claw claw = new Claw();
 
 
   /**
