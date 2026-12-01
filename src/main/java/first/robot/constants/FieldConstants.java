@@ -45,7 +45,7 @@ public final class FieldConstants {
   public static final Distance TABLE_RIGHT_X = Meters.of(1.30);
 
   /** Height of the table surface above the floor. */
-  public static final Distance TABLE_HEIGHT = Meters.of(0.75);
+  public static final Distance TABLE_HEIGHT = Meters.of(0.55);
 
   // ---------------- Balls ----------------
 
