@@ -13,41 +13,50 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import com.revrobotics.RelativeEncoder;
 
-/** The extender slides the claw in and out on a pulley (the x-axis). */
+/** The extender slides the claw in and out on a pulley. */
 @Logged
 public class Extender implements Mechanism {
 
-  public Extender() {
-    setDefaultCommand(hold());
-  }
+    public Extender() {
+        setDefaultCommand(hold());
+    }
 
-  private final SparkMax motor = Mechanical.createSparkMax(Schematic.EXTENDER_CAN_ID, MotorType.kBrushless);
-  private final RelativeEncoder encoder = motor.getEncoder();
+    private final SparkMax motor = Mechanical.createSparkMax(Schematic.EXTENDER_CAN_ID, MotorType.kBrushless);
+    private final RelativeEncoder encoder = motor.getEncoder();
 
+    /**
+     * Manually moves the extender out until it reaches the maximum position.
+     */
     public Command out() {
         return run(coroutine -> {
-            while (encoder.getPosition().get() < 1.08) {
-                motor.setVoltage(6.0);
+            while (encoder.getPosition().get() < ExtenderConstants.MAX_POSITION) {
+                motor.setVoltage(ExtenderConstants.MANUAL_VOLTAGE);
                 coroutine.yield();
             }
         }).named("Extender Out");
     }
 
+    /**
+     * Manually moves the extender in until it reaches the minimum position.
+     */
     public Command in() {
         return run(coroutine -> {
-            while (encoder.getPosition().get() > 0.1) {
-                motor.setVoltage(-6.0);
+            while (encoder.getPosition().get() > ExtenderConstants.MIN_POSITION) {
+                motor.setVoltage(-ExtenderConstants.MANUAL_VOLTAGE);
                 coroutine.yield();
             }
         }).named("Extender In");
     }
-    
-  public Command hold() {
-    return run(coroutine -> {
-        while (true) {
-            motor.setVoltage(0.0);
-            coroutine.yield();
-        }
-    }).named("Extender Hold");
-  }
+
+    /**
+     * Stops the extender motor and holds it in place.
+     */
+    public Command hold() {
+        return run(coroutine -> {
+            while (true) {
+                motor.setVoltage(0.0);
+                coroutine.yield();
+            }
+        }).named("Extender Hold");
+    }
 }
