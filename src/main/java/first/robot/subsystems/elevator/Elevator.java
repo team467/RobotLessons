@@ -15,8 +15,7 @@ import first.robot.mechanical.Mechanical;
 public class Elevator implements Mechanism {
 private final RelativeEncoder encoder;
 
-  public static final double ALL_UP = +12.0;
-  public static final double ALL_DOWN = -12.0;
+
 
   private final SparkMax motor;
   public Elevator() {
@@ -36,9 +35,9 @@ private final RelativeEncoder encoder;
   }
   public Command up() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() < 1.08) {
+      while (encoder.getPosition().get() < ElevatorConstants.ELEVATOR_UP_MAX_POSITION) {
   
-        motor.setVoltage(ALL_UP);
+        motor.setVoltage(ElevatorConstants.ALL_UP);
         coroutine.yield();
          
       }
@@ -47,9 +46,9 @@ private final RelativeEncoder encoder;
 
   public Command down() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() > 0.26) {
+      while (encoder.getPosition().get() > ElevatorConstants.ELEVATOR_DOWN_MIN_POSITION) {
 
-        motor.setVoltage(ALL_DOWN);
+        motor.setVoltage(ElevatorConstants.ALL_DOWN);
         coroutine.yield();
       }
     }).named("Elevator Down");

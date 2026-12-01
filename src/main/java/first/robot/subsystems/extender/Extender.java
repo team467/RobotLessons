@@ -18,8 +18,7 @@ import first.robot.mechanical.Mechanical;
 public class Extender implements Mechanism {
 private final RelativeEncoder encoder;
 
-  public static final double FULL_EXTEND = +12.0;
-  public static final double FULL_RETRACT = -12.0;
+
 
   private final SparkMax motor;
   public Extender() {
@@ -39,9 +38,9 @@ public Command hold() {
   }
   public Command out() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() < 1.01) {
+      while (encoder.getPosition().get() < ExtenderConstants.EXTENDER_OUT_MAX_POSITION) {
         // Add code here to move the extender out.
-        motor.setVoltage(FULL_EXTEND);
+        motor.setVoltage(ExtenderConstants.FULL_EXTEND);
         coroutine.yield();
          
       }
@@ -50,9 +49,9 @@ public Command hold() {
 
   public Command in() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() > 0.01) {
+      while (encoder.getPosition().get() > ExtenderConstants.EXTENDER_IN_MIN_POSITION) {
         // Add code here to move the extender in.
-        motor.setVoltage(FULL_RETRACT);
+        motor.setVoltage(ExtenderConstants.FULL_RETRACT);
         coroutine.yield();
       }
     }).named("Extender In");
