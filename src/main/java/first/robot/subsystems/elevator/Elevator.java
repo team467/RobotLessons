@@ -10,6 +10,12 @@ import com.revrobotics.RelativeEncoder;
 import first.robot.Schematic;
 import first.robot.mechanical.Mechanical;
 
+import static first.robot.subsystems.elevator.ElevatorConstants.maximumElevation;
+import static first.robot.subsystems.elevator.ElevatorConstants.minimumElevation;
+import static first.robot.subsystems.elevator.ElevatorConstants.levelVoltage;
+import static first.robot.subsystems.elevator.ElevatorConstants.upVoltage;
+import static first.robot.subsystems.elevator.ElevatorConstants.downVoltage;
+
 public class Elevator implements Mechanism {
  private final SparkMax motor;
  private RelativeEncoder encoder;
@@ -23,15 +29,15 @@ public class Elevator implements Mechanism {
   public Command level () {
     return run(coroutine -> {
       while (true) {
-        motor.setVoltage(0);
+        motor.setVoltage(levelVoltage);
         coroutine.yield();
       }
     }).named("Elevator Level");
   }
   public Command up() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() < 1.10) {
-        motor.setVoltage(12);
+      while (encoder.getPosition().get() < maximumElevation) {
+        motor.setVoltage(upVoltage);
         coroutine.yield();
       }
     }).named("Elevator Up");
@@ -39,8 +45,8 @@ public class Elevator implements Mechanism {
 
   public Command down() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() > 0.30) {
-        motor.setVoltage(-12);
+      while (encoder.getPosition().get() > minimumElevation) {
+        motor.setVoltage(downVoltage);
         coroutine.yield();
       }
     }).named("Elevator Down");

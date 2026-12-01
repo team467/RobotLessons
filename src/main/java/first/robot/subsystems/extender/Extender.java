@@ -10,6 +10,11 @@ import com.revrobotics.spark.SparkMax;
 
 import first.robot.Schematic;
 import first.robot.mechanical.Mechanical;
+import static first.robot.subsystems.extender.ExtenderConstants.maximumExtend;
+import static first.robot.subsystems.extender.ExtenderConstants.minimumExtend;
+import static first.robot.subsystems.extender.ExtenderConstants.inVoltage;
+import static first.robot.subsystems.extender.ExtenderConstants.outVoltage;
+import static first.robot.subsystems.extender.ExtenderConstants.holdVoltage;
 
 /** The extender slides the claw in and out on a pulley (the x-axis). */
 @Logged
@@ -26,15 +31,15 @@ public class Extender implements Mechanism {
   public Command hold () {
     return run(coroutine -> {
       while (true) {
-        motor.setVoltage(0);
+        motor.setVoltage(holdVoltage);
         coroutine.yield();
       }
     }).named("Extender Hold");
   }
   public Command out() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() < 1) {
-        motor.setVoltage(12);
+      while (encoder.getPosition().get() < maximumExtend) {
+        motor.setVoltage(outVoltage);
         coroutine.yield();
       }
     }).named("Extender Out");
@@ -42,11 +47,10 @@ public class Extender implements Mechanism {
 
   public Command in() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() >0.1) {
-        motor.setVoltage(-12);
+      while (encoder.getPosition().get() > minimumExtend) {
+        motor.setVoltage(inVoltage);
         coroutine.yield();
       }
     }).named("Extender In");
   }
-
 }
