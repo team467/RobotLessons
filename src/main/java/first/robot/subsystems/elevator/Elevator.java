@@ -35,7 +35,10 @@ public class Elevator implements Mechanism {
     this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
-
+/**
+ * returns a command that holds the elevator in place by setting the motor voltage to zero. 
+ * @return
+ */
   public Command hold() {
    return run(coroutine -> {
       while (true) {
@@ -44,20 +47,28 @@ public class Elevator implements Mechanism {
       }
     }).named("Elevator Hold");
   }
-
+/**
+ * returns a command that moves the elevator up until it reaches the maximum position.
+ * @return
+ */
   public Command up() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() < (1.1)) { // Limit the elevator to 1.2 meters up
-        motor.setVoltage(4.0); // Positive voltage (up to +12V) moves the elevator up
+      while (encoder.getPosition().get() < (ElevatorConstants.ELEVATOR_MAX_POSITION)) { // Limit the elevator to 1.2 meters up
+        double outputVolts = 4.0;
+        motor.setVoltage(outputVolts); // Positive voltage (up to +12V) moves the elevator up
         coroutine.yield();
       }
     }).named("Elevator Up");
   }
-
+/**
+ * returns a command that moves the elevator down until it reaches the minimum position.
+ * @return
+ */
   public Command down() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() > (0.35)) { // Limit the elevator to 0.25 meters down
-        motor.setVoltage(-4.0); // Negative voltage (down to -12V) moves the elevator down
+      while (encoder.getPosition().get() > (ElevatorConstants.ELEVATOR_MIN_POSITION)) { // Limit the elevator to 0.25 meters down
+        double outputVolts = -4.0;
+        motor.setVoltage(outputVolts); // Negative voltage (down to -12V) moves the elevator down
         coroutine.yield();
       }
     }).named("Elevator Down");

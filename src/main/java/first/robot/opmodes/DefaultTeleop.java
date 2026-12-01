@@ -3,6 +3,9 @@ package first.robot.opmodes;
 import first.robot.Robot;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.opmode.Teleop;
+
+import static org.wpilib.units.Units.Meters;
+
 import java.awt.event.KeyEvent;
 
 /**
@@ -24,5 +27,7 @@ public class DefaultTeleop implements OpMode {
     // Drive the robot up and down with the G and H keys.
     keys.key(KeyEvent.VK_G).whileTrue(robot.elevator.up());
     keys.key(KeyEvent.VK_H).whileTrue(robot.elevator.down());
+    keys.key(KeyEvent.VK_P).onTrue(robot.extender.moveToSetpoint(Meters.of(0.7)));
+    keys.key(KeyEvent.VK_O).onTrue(robot.extender.moveToSetpoint(Meters.of(0.3)));
   }
 }

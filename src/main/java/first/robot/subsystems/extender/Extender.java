@@ -35,7 +35,11 @@ public class Extender implements Mechanism {
     this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
-
+/**
+ * returns a command that holds the extender in place by setting the motor voltage to zero.
+ * 
+ * @return
+ */
   public Command hold() {
    return run(coroutine -> {
       while (true) {
@@ -44,24 +48,55 @@ public class Extender implements Mechanism {
       }
     }).named("Extender Hold");
   }
-
+/**
+ * returns a command that moves the extender out until it reaches the maximum position.
+ * 
+ * @return
+ */
   public Command out() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() < (1.0)) { // Limit the extender to 1 meter out
-        motor.setVoltage(4.0); // Positive voltage (up to +12V) moves the extender out
+      while (encoder.getPosition().get() < (ExtenderConstants.EXTENDER_MAX_POSITION)) { // Limit the extender to 1 meter out
+        double outputVolts = 4.0;
+        motor.setVoltage(outputVolts); // Positive voltage (up to +12V) moves the extender out
         coroutine.yield();
       }
     }).named("Extender Out");
   }
-
+/**
+ * returns a command that moves the extender in until it reaches the minimum position.
+ * 
+ * @return
+ */
   public Command in() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() > (0.1)) { // Limit the extender to 0 meters in
-        motor.setVoltage(-4.0); // Negative voltage (down to -12V) moves the extender in
+      while (encoder.getPosition().get() > (ExtenderConstants.EXTENDER_MIN_POSITION)) { // Limit the extender to 0 meters in
+        double outputVolts = -4.0;
+        motor.setVoltage(outputVolts); // Negative voltage (down to -12V) moves the extender in
         coroutine.yield();
       }
     }).named("Extender In");
   }
+  /**
+ * Returns a command that moves the extender to a specific setpoint using PID control.
+ * @param setpoint The target extension distance.
+ */
+public Command moveToSetpoint(Distance setpoint) {
+    return run(coroutine -> {
+        double toleranceMeters = 0.01; // Stop when within 1 cm of the target
+
+        // Keep running while the distance from the target is greater than our tolerance
+        while (Math.abs(encoder.getPosition().get() - setpoint.in(Meters)) > toleranceMeters) {
+            double outputVolts = pid.calculate(encoder.getPosition().get(), setpoint.in(Meters));
+            motor.setVoltage(outputVolts);
+            coroutine.yield();
+        }
+
+        // Stop the motor once we arrive at the setpoint
+        motor.setVoltage(0);
+    }).named("Extender Move to Setpoint");
+}
+
+
 }
 
 
