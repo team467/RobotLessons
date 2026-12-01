@@ -29,5 +29,7 @@ public class DefaultTeleop implements OpMode {
     keys.key(KeyEvent.VK_H).whileTrue(robot.elevator.down());
     keys.key(KeyEvent.VK_P).onTrue(robot.extender.moveToSetpoint(Meters.of(0.7)));
     keys.key(KeyEvent.VK_O).onTrue(robot.extender.moveToSetpoint(Meters.of(0.3)));
+    keys.key(KeyEvent.VK_L).onTrue(robot.elevator.moveToSetpoint(Meters.of(1.2)));
+    keys.key(KeyEvent.VK_K).onTrue(robot.elevator.moveToSetpoint(Meters.of(0.25)));
   }
 }

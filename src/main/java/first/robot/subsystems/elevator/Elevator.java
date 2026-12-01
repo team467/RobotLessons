@@ -23,7 +23,6 @@ import static first.robot.subsystems.drive.DriveConstants.START_POSITION;
 public class Elevator implements Mechanism {
   private final SparkMax motor;
   private final RelativeEncoder encoder;
-    private final PIDController pid = new PIDController(KP, 0.0, KD);
 
 
     private Distance setpoint = START_POSITION;
@@ -73,4 +72,28 @@ public class Elevator implements Mechanism {
       }
     }).named("Elevator Down");
   }
+    /**
+ * Returns a command that moves the elevator to a specific setpoint using PID control.
+ * @param setpoint The target elevation distance.
+ */
+public Command moveToSetpoint(Distance setpoint) {
+    return run(coroutine -> {
+      pid.reset();
+      pid.setSetpoint(setpoint.in(Meters));
+        double toleranceMeters = 0.01; // Stop when within 1 cm of the target
+
+        // Keep running while the distance from the target is greater than our tolerance
+        while (Math.abs(encoder.getPosition().get() - setpoint.in(Meters)) > toleranceMeters) {
+            double outputVolts = pid.calculate(encoder.getPosition().get());
+            motor.setVoltage(outputVolts);
+            coroutine.yield();
+        }
+
+        // Stop the motor once we arrive at the setpoint
+        motor.setVoltage(0);
+    }).named("Elevator Move to Setpoint");
+}
+
+   private final PIDController pid = new PIDController(25, 0, 1);
+
 }

@@ -23,7 +23,6 @@ import static first.robot.subsystems.drive.DriveConstants.START_POSITION;
 public class Extender implements Mechanism {
   private final SparkMax motor;
   private final RelativeEncoder encoder;
-   private final PIDController pid = new PIDController(KP, 0.0, KD);
 
 
     private Distance setpoint = START_POSITION;
@@ -60,6 +59,7 @@ public class Extender implements Mechanism {
         motor.setVoltage(outputVolts); // Positive voltage (up to +12V) moves the extender out
         coroutine.yield();
       }
+
     }).named("Extender Out");
   }
 /**
@@ -74,6 +74,7 @@ public class Extender implements Mechanism {
         motor.setVoltage(outputVolts); // Negative voltage (down to -12V) moves the extender in
         coroutine.yield();
       }
+
     }).named("Extender In");
   }
   /**
@@ -82,11 +83,13 @@ public class Extender implements Mechanism {
  */
 public Command moveToSetpoint(Distance setpoint) {
     return run(coroutine -> {
+      pid.reset();
+      pid.setSetpoint(setpoint.in(Meters));
         double toleranceMeters = 0.01; // Stop when within 1 cm of the target
 
         // Keep running while the distance from the target is greater than our tolerance
         while (Math.abs(encoder.getPosition().get() - setpoint.in(Meters)) > toleranceMeters) {
-            double outputVolts = pid.calculate(encoder.getPosition().get(), setpoint.in(Meters));
+            double outputVolts = pid.calculate(encoder.getPosition().get());
             motor.setVoltage(outputVolts);
             coroutine.yield();
         }
@@ -96,6 +99,7 @@ public Command moveToSetpoint(Distance setpoint) {
     }).named("Extender Move to Setpoint");
 }
 
+   private final PIDController pid = new PIDController(30, 0, 1);
 
 }
 
