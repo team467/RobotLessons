@@ -59,4 +59,23 @@ public class Extender implements Mechanism {
             }
         }).named("Extender Hold");
     }
+
+    /**
+     * Moves the extender to a target position using constant voltage.
+     */
+    public Command moveToSetpoint(double targetPosition) {
+        return run(coroutine -> {
+            if (encoder.getPosition().get() < targetPosition) {
+                while (encoder.getPosition().get() < targetPosition) {
+                    motor.setVoltage(ExtenderConstants.MANUAL_VOLTAGE);
+                    coroutine.yield();
+                }
+            } else {
+                while (encoder.getPosition().get() > targetPosition) {
+                    motor.setVoltage(-ExtenderConstants.MANUAL_VOLTAGE);
+                    coroutine.yield();
+                }
+            }
+        }).named("Extender Move To Setpoint");
+    }
 }
