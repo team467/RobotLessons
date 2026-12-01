@@ -26,6 +26,20 @@ private final RelativeEncoder encoder;
     this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
+
+public Command moveToSetpoint (double setpoint) {
+  return run (coroutine -> {
+    while (Math.abs(encoder.getPosition().get() - setpoint) > 0.01) {
+      if (encoder.getPosition().get() < setpoint) {
+        motor.setVoltage(ExtenderConstants.FULL_EXTEND);
+      } else {
+        motor.setVoltage(ExtenderConstants.FULL_RETRACT);
+      }
+      coroutine.yield();
+    }
+    motor.setVoltage(0);
+  }).named("Move Extender to Setpoint");
+}
 public Command hold() {
     return run(coroutine -> {
       while (true) {
