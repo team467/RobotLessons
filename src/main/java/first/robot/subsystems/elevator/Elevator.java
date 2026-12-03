@@ -16,6 +16,7 @@ import first.robot.mechanical.Mechanical;
 public class Elevator implements Mechanism {
    private final SparkMax motor;
    private final RelativeEncoder encoder;
+
     public Elevator() {
         motor = Mechanical.createSparkMax(Schematic.ELEVATOR_CAN_ID, MotorType.kBrushless);
         encoder = motor.getEncoder();
@@ -46,6 +47,6 @@ public class Elevator implements Mechanism {
                 motor.setVoltage(ElevatorConstants.ELEVATOR_HOLD_VOLTAGE);
                 coroutine.yield();
             }
-        }).named("Elevator Hold");
+        }).named("Elevator Hold"); 
     }
 }

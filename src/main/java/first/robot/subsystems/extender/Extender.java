@@ -16,6 +16,7 @@ import first.robot.mechanical.Mechanical;
 public class Extender implements Mechanism {
   private final SparkMax motor;
   private final RelativeEncoder encoder;
+
   public Extender() {
     motor = Mechanical.createSparkMax(Schematic.EXTENDER_CAN_ID, MotorType.kBrushless);
     encoder = motor.getEncoder();
@@ -49,6 +50,8 @@ public class Extender implements Mechanism {
       }
     }).named("Extender Hold");
   }
+
+
 
 }
 
