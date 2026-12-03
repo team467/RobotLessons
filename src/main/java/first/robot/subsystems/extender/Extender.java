@@ -22,7 +22,7 @@ private final RelativeEncoder encoder;
     this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
-
+// out command for extender
   public Command out() {
     return run(coroutine -> {
       Double pos = encoder.getPosition().get();
@@ -36,7 +36,7 @@ private final RelativeEncoder encoder;
         motor.setVoltage(extenderconstants.HOLD_VOLTAGE);
     }).named("Extender Out");
   }
-
+//in command for extender
   public Command in() {
     return run(coroutine -> {
       Double pos = encoder.getPosition().get();
@@ -50,6 +50,7 @@ private final RelativeEncoder encoder;
         motor.setVoltage(extenderconstants.HOLD_VOLTAGE);
     }).named("Extender In");
   }
+  //hold command for extender
   public Command hold() {
     return run(coroutine -> {
         while (true) {

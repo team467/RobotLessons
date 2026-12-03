@@ -26,7 +26,7 @@ private final RelativeEncoder encoder;
 
 
   }
-
+// up command for elevator
   public Command up() {
     return run(coroutine -> {
       while(encoder.getPosition().get() < elevatorconstants.MAX_POSITION) {
@@ -37,7 +37,7 @@ private final RelativeEncoder encoder;
       motor.setVoltage(elevatorconstants.HOLD_VOLTAGE);
     }).named("Elevator Out");
   }
-
+//  down command for elevator
   public Command down() {
     return run(coroutine -> {
       while(encoder.getPosition().get() > elevatorconstants.MIN_POSITION) {
@@ -48,6 +48,7 @@ private final RelativeEncoder encoder;
     }).named("Elevator In");
     
   }
+  //hold command for elevator
   public Command hold() {
     return run(coroutine -> {
         while (true) {
