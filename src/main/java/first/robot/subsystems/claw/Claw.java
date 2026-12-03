@@ -1,54 +1,80 @@
-// package first.robot.subsystems.claw;
+package first.robot.subsystems.claw;
 
-// import org.wpilib.command3.Command;
-// import org.wpilib.command3.Mechanism;
-// import org.wpilib.epilogue.Logged;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import first.robot.Schematic;
+import first.robot.mechanical.Mechanical;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.epilogue.Logged;
+import org.wpilib.math.controller.PIDController;
 
-// import com.revrobotics.spark.SparkLowLevel.MotorType;
+@Logged
+public class Claw implements Mechanism {
 
-// import com.revrobotics.spark.SparkMax;
+  private final SparkMax motor;
+  private final RelativeEncoder encoder;
+  private final PIDController pid;
 
-// import first.robot.Schematic;
-// import first.robot.mechanical.Mechanical;
-
-// /** The elevator moves the body up and down (the y-axis). */
-// @Logged
-// public class Claw implements Mechanism {
-
-//   private final SparkMax motor;
-
-//   public Claw() {
-    
-//     this.motor = Mechanical.createSparkMax(Schematic.ELEVATOR_SPARK_MAX_CAN_ID, MotorType.kBrushless);
-//     setDefaultCommand(hold()); 
-//   }
+  public Claw() 
+  {
+    this.motor = Mechanical.createSparkMax(Schematic.CLAW_SPARK_MAX_CAN_ID, MotorType.kBrushless);
+    this.encoder = motor.getEncoder();
+    this.pid = new PIDController(2.0, 0.0, 0.05);
+    setDefaultCommand(hold());
+  }
 
 
-//   public Command open() {
-//     return run(coroutine -> {
-//       while (true) {
-//         motor.setVoltage(4.0); // Add code here to move the extender out.
-//         coroutine.yield();
-//       }
-//     }).named("Claw Open");
-//   }
+    /**
+   * Moves the extender to a target position using PID control.
+   *
+   * @param targetPosition the desired position in meters
+   * @return a command that moves the extender to the setpoint
+   */
+  public Command moveToAngle(double targetAngle) {
+    return run(coroutine -> {
+      pid.reset();
+      pid.setSetpoint(targetAngle);
 
-//   public Command close() {
-//     return run(coroutine -> {
-//       while (true) {
-//         motor.setVoltage(-4.0); // Add code here to move the extender in.
-//         coroutine.yield();
-//       }
-//     }).named("Claw Close");
-//   }
+      double currentPosition;
+      // Run PID loop until currentPosition equals targetPosition
+      while ((currentPosition = encoder.getPosition().get()) != targetAngle) 
+      {
+        // double currentPosition = encoder.getPosition().get();
+        double newVoltage = pid.calculate(currentPosition);
 
-//   public Command hold() {
-//     return run(coroutine -> {
-//       while (true) {
-//         motor.setVoltage(0.0); // Add code here to stop the extender from moving.
-//         coroutine.yield();
-//       }
-//     }).named("Claw Hold");
-//   }
-// }
+        motor.setVoltage(newVoltage);
+        coroutine.yield();
+      }
+    }).named("Claw Move To Angle");
+  }
 
+
+  public Command open() {
+    return run(coroutine -> {
+      while (true) {
+        motor.setVoltage(4.0);
+        coroutine.yield();
+      }
+    }).named("Claw Open");
+  }
+
+  public Command close() {
+    return run(coroutine -> {
+      while (true) {
+        motor.setVoltage(-4.0);
+        coroutine.yield();
+      }
+    }).named("Claw Close");
+  }
+
+  public Command hold() {
+    return run(coroutine -> {
+      while (true) {
+        motor.setVoltage(0.0);
+        coroutine.yield();
+      }
+    }).named("Claw Hold");
+  }
+}

@@ -3,6 +3,7 @@ package first.robot.subsystems.elevator;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.epilogue.Logged;
+import org.wpilib.math.controller.PIDController;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.RelativeEncoder;
@@ -20,17 +21,17 @@ public class Elevator implements Mechanism {
 
   private final SparkMax motor;
   private final RelativeEncoder encoder;
+  private final PIDController pid;
 
   public Elevator() {
     
     this.motor = Mechanical.createSparkMax(Schematic.ELEVATOR_SPARK_MAX_CAN_ID, MotorType.kBrushless);
     this.encoder = motor.getEncoder();
+    this.pid = new PIDController(10.0, 0.0, 0.0);
     setDefaultCommand(hold()); 
   }
 
   /**
-   * Manually move the elevator up until it reaches the maximum height.
-   *
    * @return a command that raises the elevator
    */
   public Command up() {
@@ -45,8 +46,6 @@ public class Elevator implements Mechanism {
   }
 
   /**
-   * Manually move the elevator down until it reaches the minimum height.
-   *
    * @return a command that lowers the elevator
    */
   public Command down() {
@@ -60,17 +59,33 @@ public class Elevator implements Mechanism {
     }).named("Elevator Down");
   }
 
-  /**
-   * Hold the elevator in place by applying zero voltage.
-   *
+  /*
    * @return a command that stops the elevator from moving
    */
   public Command hold() {
     return run(coroutine -> {
+      pid.reset();
+      double targetHeight = encoder.getPosition().get();
       while (true) {
-        motor.setVoltage(HOLD_VOLTAGE);
+        double output = pid.calculate(encoder.getPosition().get(), targetHeight) + HOLD_VOLTAGE;
+        motor.setVoltage(output);
         coroutine.yield();
       }
     }).named("Elevator Hold");
+  }
+
+  /**
+   * @param setpoint target height
+   * @return a command that moves and holds the elevator at the setpoint
+   */
+  public Command moveToSetpoint(double setpoint) {
+    return run(coroutine -> {
+      pid.reset();
+      while (true) {
+        double output = pid.calculate(encoder.getPosition().get(), setpoint) + HOLD_VOLTAGE;
+        motor.setVoltage(output);
+        coroutine.yield();
+      }
+    }).named("Elevator Setpoint");
   }
 }

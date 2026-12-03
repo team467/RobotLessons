@@ -7,6 +7,7 @@ import first.robot.sim.SimWorld;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.extender.Extender;
+import first.robot.subsystems.claw.Claw;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.epilogue.Epilogue;
@@ -50,7 +51,7 @@ public class Robot extends OpModeRobot {
 
   public final Elevator elevator = new Elevator();
 
-  // public final Claw claw = new Claw();
+  public final Claw claw = new Claw();
 
 
   /**
