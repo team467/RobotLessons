@@ -2,6 +2,7 @@ package first.robot;
 
 /** Electrical schematic constants (CAN IDs and hardware port assignments) for the robot. */
 public final class Schematic {
+  public static int ELEVATOR_SPARK_MAX;
   private Schematic() {}
 
   // ---- USB Ports ----
