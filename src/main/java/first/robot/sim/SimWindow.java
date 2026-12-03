@@ -42,6 +42,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import org.wpilib.hardware.hal.OpModeOption;
 
 /**
  * Interactive 2D simulation animation displaying the side elevation view of the
@@ -170,6 +171,12 @@ public class SimWindow extends JFrame {
     buttons.add(resetBtn);
     buttons.add(teleopBtn);
     buttons.add(disableBtn);
+    for (OpModeOption autoOpMode : world.getAutonomousOpModes()) {
+      JButton autoBtn = new JButton("Auto: " + autoOpMode.name);
+      autoBtn.setFocusable(false);
+      autoBtn.addActionListener(e -> world.requestAutonomous(autoOpMode.id));
+      buttons.add(autoBtn);
+    }
     add(buttons, BorderLayout.SOUTH);
 
     addWindowFocusListener(
@@ -822,8 +829,8 @@ public class SimWindow extends JFrame {
           { "Extender (X)", String.format("%.2f m", s.extenderPosition()),
               String.format("%.2f m", s.extenderSetpoint()), String.format("%5.1f V", s.extenderVolts()),
               s.extenderCommand() },
-          { "Claw", String.format("%.0f deg", Math.toDegrees(s.clawAngle())),
-              String.format("%.0f deg", Math.toDegrees(s.clawSetpoint())), String.format("%5.1f V", s.clawVolts()),
+          { "Claw", String.format("%.2f rad", s.clawAngle()),
+              String.format("%.2f rad", s.clawSetpoint()), String.format("%5.1f V", s.clawVolts()),
               s.clawCommand() },
           { "Kicker", kickerPosLabel, String.format("%.2f m", s.kickerSetpoint()),
               String.format("%5.1f V", s.kickerVolts()), s.kickerCommand() },
