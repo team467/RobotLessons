@@ -1,6 +1,8 @@
 package first.robot.opmodes;
 
 import first.robot.Robot;
+import first.robot.subsystems.claw.ClawConstants;
+import first.robot.subsystems.claw.Claw;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.opmode.Teleop;
 
@@ -27,6 +29,8 @@ public class DefaultTeleop implements OpMode {
     // Drive the robot up and down with the G and H keys.
     keys.key(KeyEvent.VK_G).whileTrue(robot.elevator.up());
     keys.key(KeyEvent.VK_H).whileTrue(robot.elevator.down());
+    keys.key(KeyEvent.VK_Q).whileTrue(robot.claw.open());
+    keys.key(KeyEvent.VK_W).whileTrue(robot.claw.close());
     keys.key(KeyEvent.VK_P).onTrue(robot.extender.moveToSetpoint(Meters.of(0.7)));
     keys.key(KeyEvent.VK_O).onTrue(robot.extender.moveToSetpoint(Meters.of(0.3)));
     keys.key(KeyEvent.VK_L).onTrue(robot.elevator.moveToSetpoint(Meters.of(1.2)));
