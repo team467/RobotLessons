@@ -9,6 +9,7 @@ import com.revrobotics.RelativeEncoder;
 
 import first.robot.Schematic;
 import first.robot.mechanical.Mechanical;
+import first.robot.subsystems.extender.ExtenderConstants;
 
 
 @Logged
@@ -23,6 +24,19 @@ private final RelativeEncoder encoder;
     this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
+  public Command moveToSetpoint (double setpoint) {
+  return run (coroutine -> {
+    while (Math.abs(encoder.getPosition().get() - setpoint) > 0.01) {
+      if (encoder.getPosition().get() < setpoint) {
+        motor.setVoltage(ElevatorConstants.ALL_UP);
+      } else {
+        motor.setVoltage(ElevatorConstants.ALL_DOWN);
+      }
+      coroutine.yield();
+    }
+    motor.setVoltage(0);
+  }).named("Move Elevator to Setpoint");
+}
   public Command hold() {
     return run(coroutine -> {
       while (true) {
