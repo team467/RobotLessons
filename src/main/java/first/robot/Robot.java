@@ -11,6 +11,7 @@ import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
+import first.robot.subsystems.elevator.Elevator;
 
 /**
  * Main robot container: coordinates the subsystems.
@@ -26,7 +27,7 @@ public class Robot extends OpModeRobot {
 
   /** Telescoping extender subsystem controlling horizontal arm reach (x-axis). */
   public final Extender extender = new Extender();
-
+  public final Elevator elevator = new Elevator();
   // Add new subsystems here.
 
 

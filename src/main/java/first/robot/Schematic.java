@@ -20,4 +20,6 @@ public final class Schematic {
   public static final int DRIVER_CONTROLLER_USB = 1;
   public static final int OPERATOR_CONTROLLER = 2;
 
+  public static final int EXTENDER_CAN_ID = 3;
+
 }
