@@ -26,6 +26,9 @@ keys.key(KeyEvent.VK_O).onTrue(robot.extender.moveToSetpoint(0.3));
         keys.key(KeyEvent.VK_UP).whileTrue(robot.elevator.up());
     keys.key(KeyEvent.VK_DOWN).whileTrue(robot.elevator.down());
     // move the elevator up and down with the UP and DOWN arrow keys.
+    keys.key(KeyEvent.VK_W).whileTrue(robot.claw.open());
+keys.key(KeyEvent.VK_S).whileTrue(robot.claw.close());
+// move the claw open and closed with the W and S keys.
     
     
   }

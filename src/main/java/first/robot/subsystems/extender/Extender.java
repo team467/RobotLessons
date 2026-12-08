@@ -19,11 +19,11 @@ public class Extender implements Mechanism {
     private static final double MIN_METERS = 0.01;
     private static final double MAX_METERS = 1.09;
 
-    private final PIDController pid = new PIDController(45, 0, 1);
+    private final PIDController pid = new PIDController(15, 0, 1);
 
     /** Default command: stops the extender motor when nothing else is running. */
     public Extender() {
-        pid.setTolerance(0.01);
+        pid.setTolerance(0.005);
         setDefaultCommand(hold());
     }
 

@@ -12,6 +12,7 @@ import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
 import first.robot.subsystems.elevator.Elevator;
+import first.robot.subsystems.claw.Claw;
 /**
  * Main robot container: coordinates the subsystems.
  *
@@ -29,7 +30,7 @@ public class Robot extends OpModeRobot {
 
   // Add new subsystems here.
   public final Elevator elevator = new Elevator();
-
+  public final Claw claw = new Claw();
 
 
 
