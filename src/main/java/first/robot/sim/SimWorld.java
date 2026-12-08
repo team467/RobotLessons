@@ -14,7 +14,10 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import first.robot.constants.FieldConstants;
 import first.robot.constants.RobotConstants;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.discrete.DigitalInput;
@@ -151,9 +154,7 @@ public class SimWorld {
   private final BallSim ball2;
   private final AtomicBoolean resetStateRequested = new AtomicBoolean(false);
   private final AtomicBoolean teleopRequested = new AtomicBoolean(false);
-  private final AtomicBoolean autoScoreRequested = new AtomicBoolean(false);
-  private final AtomicBoolean autoTwoBallRequested = new AtomicBoolean(false);
-  private final AtomicBoolean autoShootBallsRequested = new AtomicBoolean(false);
+  private final AtomicReference<Long> requestedAutoOpModeId = new AtomicReference<>(null);
   private final AtomicBoolean disableRequested = new AtomicBoolean(false);
   private Runnable teleopActivator;
 
@@ -350,56 +351,12 @@ public class SimWorld {
       }
     }
 
-    if (autoScoreRequested.getAndSet(false)) {
+    Long autoId = requestedAutoOpModeId.getAndSet(null);
+    if (autoId != null) {
       Scheduler.getDefault().cancelAll();
-      long scoreBallId = 0;
-      for (OpModeOption opt : DriverStationSim.getOpModeOptions()) {
-        if ("Score Ball".equals(opt.name)) {
-          scoreBallId = opt.id;
-          break;
-        }
-      }
       DriverStationSim.setDsAttached(true);
       DriverStationSim.setRobotMode(RobotMode.AUTONOMOUS);
-      if (scoreBallId != 0) {
-        DriverStationSim.setOpMode(scoreBallId);
-      }
-      DriverStationSim.setEnabled(true);
-      DriverStationSim.notifyNewData();
-    }
-
-    if (autoTwoBallRequested.getAndSet(false)) {
-      Scheduler.getDefault().cancelAll();
-      long twoBallId = 0;
-      for (OpModeOption opt : DriverStationSim.getOpModeOptions()) {
-        if ("Two Ball Routine".equals(opt.name)) {
-          twoBallId = opt.id;
-          break;
-        }
-      }
-      DriverStationSim.setDsAttached(true);
-      DriverStationSim.setRobotMode(RobotMode.AUTONOMOUS);
-      if (twoBallId != 0) {
-        DriverStationSim.setOpMode(twoBallId);
-      }
-      DriverStationSim.setEnabled(true);
-      DriverStationSim.notifyNewData();
-    }
-
-    if (autoShootBallsRequested.getAndSet(false)) {
-      Scheduler.getDefault().cancelAll();
-      long shootBallsId = 0;
-      for (OpModeOption opt : DriverStationSim.getOpModeOptions()) {
-        if ("Shoot Both Balls".equals(opt.name)) {
-          shootBallsId = opt.id;
-          break;
-        }
-      }
-      DriverStationSim.setDsAttached(true);
-      DriverStationSim.setRobotMode(RobotMode.AUTONOMOUS);
-      if (shootBallsId != 0) {
-        DriverStationSim.setOpMode(shootBallsId);
-      }
+      DriverStationSim.setOpMode(autoId);
       DriverStationSim.setEnabled(true);
       DriverStationSim.notifyNewData();
     }
@@ -592,19 +549,23 @@ public class SimWorld {
     teleopRequested.set(true);
   }
 
-  /** Switches Driver Station to Autonomous mode and runs the Score Ball sequence. */
-  public void requestAutoScore() {
-    autoScoreRequested.set(true);
+  /** Returns all registered {@code @Autonomous} OpModes. */
+  public List<OpModeOption> getAutonomousOpModes() {
+    List<OpModeOption> autos = new ArrayList<>();
+    OpModeOption[] options = DriverStationSim.getOpModeOptions();
+    if (options != null) {
+      for (OpModeOption opt : options) {
+        if (opt.getMode() == RobotMode.AUTONOMOUS) {
+          autos.add(opt);
+        }
+      }
+    }
+    return autos;
   }
 
-  /** Switches Driver Station to Autonomous mode and runs the Two Ball Routine. */
-  public void requestAutoTwoBall() {
-    autoTwoBallRequested.set(true);
-  }
-
-  /** Switches Driver Station to Autonomous mode and runs the Shoot Both Balls routine. */
-  public void requestAutoShootBalls() {
-    autoShootBallsRequested.set(true);
+  /** Switches Driver Station to Autonomous mode and runs the specified OpMode. */
+  public void requestAutonomous(long opModeId) {
+    requestedAutoOpModeId.set(opModeId);
   }
 
   /** Disables the robot and cancels all commands. */
@@ -714,8 +675,8 @@ public class SimWorld {
 
     // Stalled: voltage applied, but cannot move because at limit/stop/obstacle
     boolean atLowerLimit =
-        pos <= (minLimit + 0.02) || (tableContact && volts < ELEVATOR_KG - 0.4);
-    boolean pushingDown = (volts < ELEVATOR_KG - 0.4);
+        pos <= (minLimit + 0.02) || (tableContact && volts < -0.4);
+    boolean pushingDown = (volts < -0.4);
     boolean atUpperLimit =
         pos >= (maxLimit - 0.02) || (tableContact && volts > ELEVATOR_KG + 0.8);
     boolean pushingUp = (volts > ELEVATOR_KG + 0.8);
