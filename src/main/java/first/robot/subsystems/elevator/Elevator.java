@@ -1,5 +1,5 @@
 package first.robot.subsystems.elevator;
-
+import org.wpilib.math.controller.PIDController;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import first.robot.Schematic;
@@ -22,16 +22,41 @@ public class Elevator implements Mechanism {
     private final SparkMax motor = Mechanical.createSparkMax(Schematic.ELEVATOR_CAN_ID, MotorType.kBrushless);
     private final RelativeEncoder encoder = motor.getEncoder();
 
+
+    private final PIDController pid = new PIDController(
+        ElevatorConstants.kP,
+        ElevatorConstants.kI,
+        ElevatorConstants.kD
+    );
+
     /**
      * Manually raises the elevator until it reaches the maximum height.
      */
     public Command up() {
         return run(coroutine -> {
-            while (encoder.getPosition().get() < ElevatorConstant.MAX_POSITION) {
-                motor.setVoltage(ElevatorConstant.MANUAL_VOLTAGE);
+            while (encoder.getPosition().get() < ElevatorConstants.MAX_POSITION) {
+                motor.setVoltage(ElevatorConstants.MANUAL_VOLTAGE);
                 coroutine.yield();
             }
         }).named("Elevator Up");
+    }
+
+
+    /**
+     * Smoothly moves the elevator to a target height using a PID controller.
+     */
+    public Command moveToSetpoint(double targetPosition) {
+        return run(coroutine -> {
+            pid.reset();
+            pid.setTolerance(ElevatorConstants.POSITION_TOLERANCE);
+            pid.setSetpoint(targetPosition);
+
+            while (!pid.atSetpoint()) {
+                double newVoltage = pid.calculate(encoder.getPosition().get());
+                motor.setVoltage(newVoltage);
+                coroutine.yield();
+            }
+        }).named("Elevator Move To Setpoint");
     }
 
     /**
@@ -39,8 +64,8 @@ public class Elevator implements Mechanism {
      */
     public Command down() {
         return run(coroutine -> {
-            while (encoder.getPosition().get() > ElevatorConstant.MIN_POSITION) {
-                motor.setVoltage(-ElevatorConstant.MANUAL_VOLTAGE);
+            while (encoder.getPosition().get() > ElevatorConstants.MIN_POSITION) {
+                motor.setVoltage(-ElevatorConstants.MANUAL_VOLTAGE);
                 coroutine.yield();
             }
         }).named("Elevator Down");

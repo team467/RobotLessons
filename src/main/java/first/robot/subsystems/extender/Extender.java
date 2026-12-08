@@ -1,5 +1,5 @@
 package first.robot.subsystems.extender;
-
+import org.wpilib.math.controller.PIDController;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.epilogue.Logged;
@@ -23,6 +23,12 @@ public class Extender implements Mechanism {
 
     private final SparkMax motor = Mechanical.createSparkMax(Schematic.EXTENDER_CAN_ID, MotorType.kBrushless);
     private final RelativeEncoder encoder = motor.getEncoder();
+
+    private final PIDController pid = new PIDController(
+        ExtenderConstants.kP,
+        ExtenderConstants.kI,
+        ExtenderConstants.kD
+    );
 
     /**
      * Manually moves the extender out until it reaches the maximum position.
@@ -61,20 +67,18 @@ public class Extender implements Mechanism {
     }
 
     /**
-     * Moves the extender to a target position using constant voltage.
+     * Smoothly moves the extender to a target position using a PID controller.
      */
     public Command moveToSetpoint(double targetPosition) {
         return run(coroutine -> {
-            if (encoder.getPosition().get() < targetPosition) {
-                while (encoder.getPosition().get() < targetPosition) {
-                    motor.setVoltage(ExtenderConstants.MANUAL_VOLTAGE);
-                    coroutine.yield();
-                }
-            } else {
-                while (encoder.getPosition().get() > targetPosition) {
-                    motor.setVoltage(-ExtenderConstants.MANUAL_VOLTAGE);
-                    coroutine.yield();
-                }
+            pid.reset();
+            pid.setTolerance(ExtenderConstants.POSITION_TOLERANCE);
+            pid.setSetpoint(targetPosition);
+
+            while (!pid.atSetpoint()) {
+                double newVoltage = pid.calculate(encoder.getPosition().get());
+                motor.setVoltage(newVoltage);
+                coroutine.yield();
             }
         }).named("Extender Move To Setpoint");
     }
