@@ -13,7 +13,7 @@ public class Extender implements Mechanism {
 
   private final SparkMax motor;
   private final RelativeEncoder encoder;
-  private final PIDController pid = new PIDController(10, 0, 0);
+  private final PIDController pid = new PIDController(40, 0, 1);
 
   public Extender() {
     this.motor = Mechanical.createSparkMax(
@@ -26,12 +26,11 @@ public class Extender implements Mechanism {
   // out command for extender
   public Command out() {
     return run(coroutine -> {
-      Double pos = encoder.getPosition().get();
 
       while (encoder.getPosition().get() < extenderconstants.MAX_POSITION) {
         motor.setVoltage(extenderconstants.MANUAL_VOLTAGE);
         coroutine.yield();
-        pos = encoder.getPosition().get();
+        encoder.getPosition().get();
       }
 
       motor.setVoltage(extenderconstants.HOLD_VOLTAGE);
@@ -41,43 +40,28 @@ public class Extender implements Mechanism {
   // in command for extender
   public Command in() {
     return run(coroutine -> {
-      Double pos = encoder.getPosition().get();
 
       while (encoder.getPosition().get() > extenderconstants.MIN_POSITION) {
         motor.setVoltage(-extenderconstants.MANUAL_VOLTAGE);
         coroutine.yield();
-        pos = encoder.getPosition().get();
+        encoder.getPosition().get();
       }
 
       motor.setVoltage(extenderconstants.HOLD_VOLTAGE);
     }).named("Extender In");
   }
 
-  public Command moveToSetpoint(double targetPosition) {
+  public Command moveToSetpoint(double setpoint) {
     return run(coroutine -> {
       pid.reset();
-      pid.setSetpoint(targetPosition);
-
-      Double pos = encoder.getPosition().get();
-
-      while (pos != null &&
-          Math.abs(targetPosition - pos) > extenderconstants.TOLERANCE) {
-
-        double newVoltage = pid.calculate(pos);
-        motor.setVoltage(newVoltage);
-
-        motor.setVoltage(newVoltage);
-
+      pid.setSetpoint(setpoint);
+      while (Math.abs(encoder.getPosition().get() - setpoint) > 0.000001) {
+        double currentPosition = encoder.getPosition().get();
+        double voltage = pid.calculate(currentPosition);
+        motor.setVoltage(voltage);
         coroutine.yield();
-        pos = encoder.getPosition().get();
-
-        coroutine.yield();
-        pos = encoder.getPosition().get();
       }
-
-      motor.setVoltage(extenderconstants.HOLD_VOLTAGE);
-    }).named("Extender Setpoint");
-
+    }).named("Move to Setpoint");
   }
 
   // hold command for extender
@@ -90,5 +74,4 @@ public class Extender implements Mechanism {
     }).withPriority(Command.LOWEST_PRIORITY)
         .named("Extender Hold");
   }
-
 }
