@@ -27,6 +27,8 @@ private final RelativeEncoder encoder;
     setDefaultCommand(hold());
   }
 
+/** This is a command that moves the extender to a setpoint. It will run until the extender is 
+  within 0.01 units of the setpoint, which is when it will stop the motor. */
 public Command moveToSetpoint (double setpoint) {
   return run (coroutine -> {
     while (Math.abs(encoder.getPosition().get() - setpoint) > 0.01) {
@@ -40,6 +42,8 @@ public Command moveToSetpoint (double setpoint) {
     motor.setVoltage(0);
   }).named("Move Extender to Setpoint");
 }
+/** This is a command that hold the extender in place when the key is released.
+This is the deault command, and will run until inturrupted. */
 public Command hold() {
     return run(coroutine -> {
       while (true) {
@@ -50,6 +54,9 @@ public Command hold() {
       }
     }).named("Hold");
   }
+
+  /** This is a command that moves the extender out. It will run until the extender reaches its maximum 
+  * position. */
   public Command out() {
     return run(coroutine -> {
       while (encoder.getPosition().get() < ExtenderConstants.EXTENDER_OUT_MAX_POSITION) {
@@ -60,7 +67,8 @@ public Command hold() {
       }
     }).named("Extender Out");
   }
-
+ /**This is a command that moves the extender in. It will run until the extender reaches its minimum 
+  * position. */
   public Command in() {
     return run(coroutine -> {
       while (encoder.getPosition().get() > ExtenderConstants.EXTENDER_IN_MIN_POSITION) {

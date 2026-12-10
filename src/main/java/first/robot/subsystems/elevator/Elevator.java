@@ -24,6 +24,10 @@ private final RelativeEncoder encoder;
     this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
+
+  /** This is a command that moves the elevator to a specific setpoint. It will run until the elevator is 
+  within 0.01 units of the setpoint, which is when it will stop the motor. */
+
   public Command moveToSetpoint (double setpoint) {
   return run (coroutine -> {
     while (Math.abs(encoder.getPosition().get() - setpoint) > 0.01) {
@@ -37,6 +41,9 @@ private final RelativeEncoder encoder;
     motor.setVoltage(0);
   }).named("Move Elevator to Setpoint");
 }
+
+/** This is a command that hold the elevator in place when the key is released.
+This is the deault command, and will run until inturrupted. */
   public Command hold() {
     return run(coroutine -> {
       while (true) {
@@ -47,6 +54,8 @@ private final RelativeEncoder encoder;
       }
     }).named("Hold");
   }
+
+  /** This is a command that moves the elevator upwards. It will run until the elevator reaches it max height. */
   public Command up() {
     return run(coroutine -> {
       while (encoder.getPosition().get() < ElevatorConstants.ELEVATOR_UP_MAX_POSITION) {
@@ -58,6 +67,8 @@ private final RelativeEncoder encoder;
     }).named("Elevator Up");
   }
 
+  /** This is a command that moves the elevator downwards.
+   *  It will run until the elevator reaches its minimum height. */
   public Command down() {
     return run(coroutine -> {
       while (encoder.getPosition().get() > ElevatorConstants.ELEVATOR_DOWN_MIN_POSITION) {
