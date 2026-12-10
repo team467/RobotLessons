@@ -2,6 +2,7 @@ package first.robot.subsystems.elevator;
 
 import org.wpilib.command3.Command;
 import org.wpilib.epilogue.Logged;
+import org.wpilib.math.controller.PIDController;
 import org.wpilib.command3.Mechanism;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
@@ -30,12 +31,10 @@ private final RelativeEncoder encoder;
 
   public Command moveToSetpoint (double setpoint) {
   return run (coroutine -> {
+    pid.reset();
+    pid.setSetpoint(setpoint);
     while (Math.abs(encoder.getPosition().get() - setpoint) > 0.01) {
-      if (encoder.getPosition().get() < setpoint) {
-        motor.setVoltage(ElevatorConstants.ALL_UP);
-      } else {
-        motor.setVoltage(ElevatorConstants.ALL_DOWN);
-      }
+      motor.setVoltage(pid.calculate(encoder.getPosition().get()));
       coroutine.yield();
     }
     motor.setVoltage(0);
@@ -67,8 +66,10 @@ This is the deault command, and will run until inturrupted. */
     }).named("Elevator Up");
   }
 
-  /** This is a command that moves the elevator downwards.
-   *  It will run until the elevator reaches its minimum height. */
+  /** 
+   * This is a command that moves the elevator downwards.
+   * It will run until the elevator reaches its minimum height. 
+   */
   public Command down() {
     return run(coroutine -> {
       while (encoder.getPosition().get() > ElevatorConstants.ELEVATOR_DOWN_MIN_POSITION) {
@@ -78,4 +79,5 @@ This is the deault command, and will run until inturrupted. */
       }
     }).named("Elevator Down");
   }
+  private final PIDController pid = new PIDController(50, 0, 1);
 }

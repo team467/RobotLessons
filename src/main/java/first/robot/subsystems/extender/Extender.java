@@ -3,6 +3,7 @@ package first.robot.subsystems.extender;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.epilogue.Logged;
+import org.wpilib.math.controller.PIDController;
 
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.RelativeEncoder;
@@ -31,12 +32,10 @@ private final RelativeEncoder encoder;
   within 0.01 units of the setpoint, which is when it will stop the motor. */
 public Command moveToSetpoint (double setpoint) {
   return run (coroutine -> {
+    pid.reset();
+    pid.setSetpoint(setpoint);
     while (Math.abs(encoder.getPosition().get() - setpoint) > 0.01) {
-      if (encoder.getPosition().get() < setpoint) {
-        motor.setVoltage(ExtenderConstants.FULL_EXTEND);
-      } else {
-        motor.setVoltage(ExtenderConstants.FULL_RETRACT);
-      }
+      motor.setVoltage(pid.calculate(encoder.getPosition().get()));
       coroutine.yield();
     }
     motor.setVoltage(0);
@@ -78,5 +77,6 @@ public Command hold() {
       }
     }).named("Extender In");
   }
+ private final PIDController pid = new PIDController(50, 0, 1);
 
 }
