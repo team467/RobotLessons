@@ -45,8 +45,8 @@ public class SimWorld {
   static final int EXTENDER_CAN_ID = 3;
   static final int CLAW_CAN_ID = 4;
   static final int KICKER_CAN_ID = 5;
-  static final int CLAW_BALL_SENSOR_DIO = 0;
-  static final int KICKER_SOLENOID_CHANNEL = 1;
+  static final int CLAW_BALL_SENSOR_DIO = 1;
+  static final int KICKER_SOLENOID_CHANNEL = 0;
 
   // ---- Local Mechanism Constants (kept local so learners can create subsystem constants) ----
   static final double DRIVE_START_POSITION_METERS = FieldConstants.ROBOT_START_X.in(Meters);
