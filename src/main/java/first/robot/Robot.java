@@ -4,7 +4,9 @@ import first.robot.opmodes.DefaultTeleop;
 import first.robot.sim.SimKeyboard;
 import first.robot.sim.SimWindow;
 import first.robot.sim.SimWorld;
+import first.robot.subsystems.claw.Claw;
 import first.robot.subsystems.drive.Drive;
+import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.extender.Extender;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
@@ -19,7 +21,7 @@ import org.wpilib.framework.OpModeRobot;
  * Extends {@link OpModeRobot}, which automatically manages opmode lifecycle and
  * discovers registered {@code @Teleop} and {@code @Autonomous} classes.
  */
-@Logged
+  @Logged
 public class Robot extends OpModeRobot {
   /** Drivetrain subsystem for driving the robot on the field. */
   public final Drive drive = new Drive();
@@ -28,8 +30,8 @@ public class Robot extends OpModeRobot {
   public final Extender extender = new Extender();
 
   // Add new subsystems here.
-
-
+  public final Elevator elevator = new Elevator();
+  public final Claw claw = new Claw();
 
 
 
