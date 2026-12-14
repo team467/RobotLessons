@@ -42,6 +42,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import org.wpilib.hardware.hal.OpModeOption;
 
 /**
  * Interactive 2D simulation animation displaying the side elevation view of the
@@ -170,6 +171,12 @@ public class SimWindow extends JFrame {
     buttons.add(resetBtn);
     buttons.add(teleopBtn);
     buttons.add(disableBtn);
+    for (OpModeOption autoOpMode : world.getAutonomousOpModes()) {
+      JButton autoBtn = new JButton("Auto: " + autoOpMode.name);
+      autoBtn.setFocusable(false);
+      autoBtn.addActionListener(e -> world.requestAutonomous(autoOpMode.id));
+      buttons.add(autoBtn);
+    }
     add(buttons, BorderLayout.SOUTH);
 
     addWindowFocusListener(
