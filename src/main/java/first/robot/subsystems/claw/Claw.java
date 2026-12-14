@@ -24,7 +24,6 @@ public class Claw implements Mechanism {
     private final SparkMax motor = Mechanical.createSparkMax(Schematic.CLAW_CAN_ID, MotorType.kBrushless);
     private final RelativeEncoder encoder = motor.getEncoder();
 
-    /** Sensor that reads true when a ball is held in the claw. */
     private final DigitalInput ballSensor = Mechanical.createDigitalInput(Schematic.CLAW_BALL_SENSOR);
 
     private final PIDController pid = new PIDController(
@@ -33,7 +32,7 @@ public class Claw implements Mechanism {
         ClawConstants.kD
     );
 
-    /** Returns true if the claw is holding a ball. */
+
     public boolean hasBall() {
         return ballSensor.get();
     }
@@ -51,10 +50,6 @@ public class Claw implements Mechanism {
         return pidToAngle(ClawConstants.OPEN_POSITION, "Claw Open");
     }
 
-    /**
-     * Closes the claw until it grabs the ball or closes all the way.
-     * Finishes when it's done, so it can be used in autonomous.
-     */
     public Command close() {
         return run(coroutine -> {
             while (!hasBall() && getAngle() > ClawConstants.CLOSED_POSITION + ClawConstants.POSITION_TOLERANCE) {
@@ -65,9 +60,6 @@ public class Claw implements Mechanism {
         }).named("Claw Close");
     }
 
-    /**
-     * Smoothly moves the fingers to a target angle (radians) using a PID controller.
-     */
     public Command moveToAngle(double targetAngle) {
         return pidToAngle(targetAngle, "Claw Move To Angle");
     }
@@ -89,8 +81,7 @@ public class Claw implements Mechanism {
     }
 
     /**
-     * Stops the claw motor. The fingers stay where they are, so a ball that
-     * was grabbed stays grabbed.
+     * I dont wanna write comments anymore
      */
     public Command hold() {
         return run(coroutine -> {

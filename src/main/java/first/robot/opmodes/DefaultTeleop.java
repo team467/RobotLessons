@@ -34,7 +34,7 @@ public class DefaultTeleop implements OpMode {
     keys.key(KeyEvent.VK_I).onTrue(robot.elevator.moveToSetpoint(1.0));
     keys.key(KeyEvent.VK_U).onTrue(robot.elevator.moveToSetpoint(0.4));
 
-    // Claw: Q opens it, E closes it (grabs the ball if it's between the fingers).
+    // Claw: Q opens it, E closes it
     keys.key(KeyEvent.VK_Q).onTrue(robot.claw.open());
     keys.key(KeyEvent.VK_E).onTrue(robot.claw.close());
   }
