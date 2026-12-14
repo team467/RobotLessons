@@ -1,7 +1,7 @@
 package first.robot.opmodes;
 
 import first.robot.Robot;
-import first.robot.subsystems.extender.Extender;
+
 
 import org.wpilib.opmode.OpMode;
 import org.wpilib.opmode.Teleop;
@@ -33,7 +33,7 @@ public class DefaultTeleop implements OpMode {
     keys.key(KeyEvent.VK_Z).whileTrue(robot.claw.open());
     keys.key(KeyEvent.VK_X).whileTrue(robot.claw.close());
 
-    keys.key(KeyEvent.VK_J).onTrue(robot.claw.moveToAngle(60.0));
+    keys.key(KeyEvent.VK_J).onTrue(robot.claw.moveToAngle(1.05));
     keys.key(KeyEvent.VK_K).onTrue(robot.claw.moveToAngle(0.0));  
   }
   

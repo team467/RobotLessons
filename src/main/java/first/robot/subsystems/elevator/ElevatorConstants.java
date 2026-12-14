@@ -13,5 +13,5 @@ public final class ElevatorConstants {
   public static final double MANUAL_VOLTAGE = 4.0;
 
   /** Voltage applied when holding the elevator stationary. */
-  public static final double HOLD_VOLTAGE = 0.0;
+  public static final double HOLD_VOLTAGE = 0.7;
 }

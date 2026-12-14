@@ -29,17 +29,31 @@ public class Claw implements Mechanism {
     /**
    * Moves the extender to a target position using PID control.
    *
-   * @param targetPosition the desired position in meters
-   * @return a command that moves the extender to the setpoint
+   * @param targetAngle the desired position in radians
+   * @return a command that moves the claw to the setpoint
    */
   public Command moveToAngle(double targetAngle) {
     return run(coroutine -> {
-      pid.reset();
-      pid.setSetpoint(targetAngle);
+      double loc_targetAngle = targetAngle;
 
+      pid.reset();
+
+      
+      if (loc_targetAngle > 1.04)
+      {
+        loc_targetAngle = 1.04;
+      } 
+      else if (loc_targetAngle < 0.0)
+      {
+        loc_targetAngle = 0.0;
+      }
+
+      
+      pid.setSetpoint(loc_targetAngle);
+      
       double currentPosition;
       // Run PID loop until currentPosition equals targetPosition
-      while ((currentPosition = encoder.getPosition().get()) != targetAngle) 
+      while (Math.abs((currentPosition = encoder.getPosition().get()) - loc_targetAngle) > 0.009) 
       {
         // double currentPosition = encoder.getPosition().get();
         double newVoltage = pid.calculate(currentPosition);
@@ -53,7 +67,7 @@ public class Claw implements Mechanism {
 
   public Command open() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() < 1.04) {
         motor.setVoltage(4.0);
         coroutine.yield();
       }
@@ -62,7 +76,7 @@ public class Claw implements Mechanism {
 
   public Command close() {
     return run(coroutine -> {
-      while (true) {
+      while (encoder.getPosition().get() > 0.0) {
         motor.setVoltage(-4.0);
         coroutine.yield();
       }

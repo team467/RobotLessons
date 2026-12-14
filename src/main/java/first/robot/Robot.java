@@ -1,6 +1,7 @@
 package first.robot;
 
 import first.robot.opmodes.DefaultTeleop;
+import first.robot.opmodes.NeeleshAuto;
 import first.robot.sim.SimKeyboard;
 import first.robot.sim.SimWindow;
 import first.robot.sim.SimWorld;
@@ -75,6 +76,8 @@ public class Robot extends OpModeRobot {
   /** Active teleoperated control bindings. */
   private DefaultTeleop defaultTeleop;
 
+  private NeeleshAuto neeleshAuto;
+
   public Robot() {
   }
 
@@ -82,6 +85,13 @@ public class Robot extends OpModeRobot {
   public void activateTeleop() {
     if (defaultTeleop == null) {
       defaultTeleop = new DefaultTeleop(this);
+    }
+  }
+
+  public void activateNeeleshAuto()
+  {
+    if (neeleshAuto == null) {
+      neeleshAuto = new NeeleshAuto(this);
     }
   }
 
@@ -98,6 +108,7 @@ public class Robot extends OpModeRobot {
   public void simulationInit() {
     // Initialize teleop button and keyboard bindings
     activateTeleop();
+    activateNeeleshAuto();
     Epilogue.update(this);
 
     // Create the simulation physics world

@@ -42,6 +42,7 @@ public class Extender implements Mechanism {
    */
   public Command moveToSetpoint(double targetPosition) {
     return run(coroutine -> {
+
       pid.reset();
       pid.setSetpoint(targetPosition);
 
@@ -56,12 +57,14 @@ public class Extender implements Mechanism {
 
       double currentPosition;
       // Run PID loop until currentPosition equals targetPosition
-      while ((currentPosition = encoder.getPosition().get()) != targetPosition) 
+      while (Math.abs((currentPosition = encoder.getPosition().get()) - targetPosition) > 0.009) 
       {
         // double currentPosition = encoder.getPosition().get();
         double newVoltage = pid.calculate(currentPosition);
 
         motor.setVoltage(newVoltage);
+
+        System.out.println("extending the arm : " + newVoltage);
         coroutine.yield();
       }
     }).named("Extender Move To Setpoint");

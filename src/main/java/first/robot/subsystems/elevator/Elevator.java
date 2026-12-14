@@ -64,13 +64,15 @@ public class Elevator implements Mechanism {
    */
   public Command hold() {
     return run(coroutine -> {
-      pid.reset();
-      double targetHeight = encoder.getPosition().get();
-      while (true) {
-        double output = pid.calculate(encoder.getPosition().get(), targetHeight) + HOLD_VOLTAGE;
-        motor.setVoltage(output);
-        coroutine.yield();
-      }
+      // pid.reset();
+      // double targetHeight = encoder.getPosition().get();
+      // while (true) {
+      //   double output = pid.calculate(encoder.getPosition().get(), targetHeight) + HOLD_VOLTAGE;
+      //   motor.setVoltage(output);
+      //   coroutine.yield();
+      // }
+      motor.setVoltage(HOLD_VOLTAGE);
+      coroutine.yield();
     }).named("Elevator Hold");
   }
 
@@ -81,7 +83,7 @@ public class Elevator implements Mechanism {
   public Command moveToSetpoint(double setpoint) {
     return run(coroutine -> {
       pid.reset();
-      while (true) {
+      while (Math.abs(encoder.getPosition().get() - setpoint) > 0.009) {
         double output = pid.calculate(encoder.getPosition().get(), setpoint) + HOLD_VOLTAGE;
         motor.setVoltage(output);
         coroutine.yield();
