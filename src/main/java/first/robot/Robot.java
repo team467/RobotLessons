@@ -4,6 +4,7 @@ import first.robot.opmodes.DefaultTeleop;
 import first.robot.sim.SimKeyboard;
 import first.robot.sim.SimWindow;
 import first.robot.sim.SimWorld;
+import first.robot.subsystems.claw.Claw;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.elevator.Elevator;
 import first.robot.subsystems.extender.Extender;
@@ -29,6 +30,9 @@ public class Robot extends OpModeRobot {
   public final Extender extender = new Extender();
 
   public final Elevator elevator = new Elevator();
+
+  /** Claw that opens and closes to pick up and release the ball. */
+  public final Claw claw = new Claw();
 
   // Add new subsystems here.
 
