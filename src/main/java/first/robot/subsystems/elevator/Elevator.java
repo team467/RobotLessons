@@ -65,7 +65,6 @@ public class Elevator implements Mechanism {
     }).named("Elevator Up");
   }
 
-
   /**
    * moves elevator down until minimum elevation
    * @return
