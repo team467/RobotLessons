@@ -21,8 +21,10 @@ private final RelativeEncoder encoder;
     this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
-  /**This is a command that holds the claw in place when the key is released.
-This is the default command, and will run until interrupted. */
+  /**
+   * This is a command that holds the claw in place when the key is released
+   * This is the default command, and will run until interrupted. 
+   * */
   public Command hold() {
     return run(coroutine -> {
       while (true) {
@@ -34,7 +36,8 @@ This is the default command, and will run until interrupted. */
     }).named("Hold");
   }
 
-  /**This is a command that opens the claw. It will run until the claw reaches its maximum 
+  /*
+    *This is a command that opens the claw. It will run until the claw reaches its maximum 
    * position. */
     public Command open() {
         return run(coroutine -> {
@@ -47,7 +50,8 @@ This is the default command, and will run until interrupted. */
         }).named("Claw Open");
   }
 
-  /**This is a command that closes the claw. It will run until the claw reaches its minimum 
+  /*
+  *This is a command that closes the claw. It will run until the claw reaches its minimum 
    * position. */
     public Command close() {
         return run(coroutine -> {
