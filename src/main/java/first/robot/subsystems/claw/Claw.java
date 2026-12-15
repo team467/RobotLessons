@@ -9,11 +9,6 @@ import com.revrobotics.RelativeEncoder;
 
 import first.robot.Schematic;
 import first.robot.mechanical.Mechanical;
-import static first.robot.subsystems.claw.ClawConstants.OPEN;
-import static first.robot.subsystems.claw.ClawConstants.CLOSED;
-import static first.robot.subsystems.claw.ClawConstants.OPEN_VOLTAGE;
-import static first.robot.subsystems.claw.ClawConstants.CLOSED_VOLTAGE;
-import static first.robot.subsystems.claw.ClawConstants.HOLD_VOLTAGE;
 
 public class Claw implements Mechanism {
   private final SparkMax motor;
@@ -25,30 +20,37 @@ this.motor = Mechanical.createSparkMax(Schematic.CLAW_CAN_ID, MotorType.kBrushle
     this.encoder = motor.getEncoder();
     setDefaultCommand(hold());
   }
-
+/**
+ * holds claw in place
+ * @return
+ */
   public Command hold () {
     return run(coroutine -> {
       while (true) {
-        motor.setVoltage(HOLD_VOLTAGE);
+        motor.setVoltage(ClawConstants.HOLD_VOLTAGE);
         coroutine.yield();
       }
     }).named("Claw Hold");
   }
-
+/**
+ * opens claw
+ * @return
+ */
   public Command open() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() < OPEN) {
-        double currentPosition = encoder.getPosition().get();
+      while (encoder.getPosition().get() < ClawConstants.OPEN) {
         motor.setVoltage(ClawConstants.OPEN_VOLTAGE);
         coroutine.yield();
       }
     }).named("Claw Open"); 
   }
-
+/**
+ * closes claw
+ * @return
+ */
   public Command close() {
     return run(coroutine -> {
-      while (encoder.getPosition().get() > CLOSED) {
-        double currentPosition = encoder.getPosition().get();
+      while (encoder.getPosition().get() > ClawConstants.CLOSED) {
         motor.setVoltage(ClawConstants.CLOSED_VOLTAGE);
         coroutine.yield();
       }
