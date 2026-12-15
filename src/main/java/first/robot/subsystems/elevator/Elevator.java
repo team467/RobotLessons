@@ -1,8 +1,8 @@
 package first.robot.subsystems.elevator;
-
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.epilogue.Logged;
+import org.wpilib.math.controller.PIDController;
 
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
@@ -16,11 +16,28 @@ import first.robot.mechanical.Mechanical;
 public class Elevator implements Mechanism {
    private final SparkMax motor;
    private final RelativeEncoder encoder;
+   private final PIDController pid = new PIDController(60 , 0, 1);
 
     public Elevator() {
         motor = Mechanical.createSparkMax(Schematic.ELEVATOR_CAN_ID, MotorType.kBrushless);
         encoder = motor.getEncoder();
         setDefaultCommand(hold());
+        pid.setTolerance(0.01);
+    }
+
+    public Command moveToSetpoint(double setpoint) {
+        return run(coroutine -> {
+            pid.reset();
+            pid.setSetpoint(setpoint);
+            double currentPos = encoder.getPosition().get();
+            //while (Math.abs(setpoint - currentPos) > 0.01) {
+            while (pid.atSetpoint() == false) {
+                double voltage = pid.calculate(currentPos);
+                motor.setVoltage(voltage);
+                coroutine.yield();
+                currentPos = encoder.getPosition().get();
+            }
+        }).named("Elevator Move to Setpoint P");
     }
 
     public Command up() {
