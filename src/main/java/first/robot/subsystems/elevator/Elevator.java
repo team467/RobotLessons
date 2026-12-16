@@ -52,7 +52,7 @@ public class Elevator implements Mechanism {
             pid.setSetpoint(targetPosition);
 
             while (!pid.atSetpoint()) {
-                double newVoltage = pid.calculate(encoder.getPosition().get());
+                double newVoltage = ElevatorConstants.kG + pid.calculate(encoder.getPosition().get());
                 motor.setVoltage(newVoltage);
                 coroutine.yield();
             }
@@ -72,12 +72,12 @@ public class Elevator implements Mechanism {
     }
 
     /**
-     * Stops the elevator motor and holds it in place.
+     * Holds the elevator in place, applying just enough voltage to cancel gravity.
      */
     public Command hold() {
         return run(coroutine -> {
             while (true) {
-                motor.setVoltage(0.0);
+                motor.setVoltage(ElevatorConstants.kG);
                 coroutine.yield();
             }
         }).named("Elevator Hold");

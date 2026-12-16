@@ -9,4 +9,7 @@ public class ElevatorConstants {
     public static final double kI = 0.0;
     public static final double kD = 1.0;
     public static final double POSITION_TOLERANCE = 0.01;
+
+    /** Voltage needed to hold the carriage up against gravity. */
+    public static final double kG = 0.7;
 }
