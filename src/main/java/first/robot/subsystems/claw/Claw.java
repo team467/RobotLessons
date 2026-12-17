@@ -25,7 +25,7 @@ public class Claw implements Mechanism {
         encoder = motor.getEncoder();
         //this.ballSensor = Mechanical.createDigitalInput(Schematic.CLAW_BALL_SENSOR_DIO);
         setDefaultCommand(hold());
-        pid.setTolerance(0.01);
+        pid.setTolerance(0.05);
     }
 
     public Command moveToSetpoint(double setpoint) {

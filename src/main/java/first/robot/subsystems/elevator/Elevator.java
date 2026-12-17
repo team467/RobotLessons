@@ -22,7 +22,7 @@ public class Elevator implements Mechanism {
         motor = Mechanical.createSparkMax(Schematic.ELEVATOR_CAN_ID, MotorType.kBrushless);
         encoder = motor.getEncoder();
         setDefaultCommand(hold());
-        pid.setTolerance(0.01);
+        pid.setTolerance(0.05);
     }
 
     public Command moveToSetpoint(double setpoint) {
